@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finding your page…</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#151d20;color:#ecede4;font:16px system-ui,-apple-system,sans-serif;text-align:center;padding:20px}
+  h1{font-size:22px;margin:0 0 8px}
+  p{color:#a6b1ae;margin:0}
+  a{color:#efb85d}
+</style>
+<script>
+// GitHub Pages project links are case-sensitive:
+//   /Crafty-Rumble-3D/  works, but  /crafty-rumble-3d/  lands here (the user site's 404 page).
+// Some browsers (like Edge on iPhone) lowercase links, so this page finds the
+// project with the matching name in any letter case and sends you to the right spelling.
+(function () {
+  var parts = location.pathname.split('/');   // ["", "crafty-rumble-3d", ...rest]
+  var asked = (parts[1] || '').toLowerCase();
+
+  // Projects we know about (fast, no network needed). Add new ones here if you like.
+  var known = {
+    'crafty-rumble-3d': 'Crafty-Rumble-3D'
+  };
+
+  function goTo(realName) {
+    // Only redirect when the spelling is actually different (prevents redirect loops)
+    if (realName && realName !== parts[1]) {
+      parts[1] = realName;
+      location.replace(parts.join('/') + location.search + location.hash);
+    } else {
+      showNotFound();
+    }
+  }
+
+  function showNotFound() {
+    document.addEventListener('DOMContentLoaded', function () {
+      document.getElementById('msg').innerHTML =
+        'This page doesn\u2019t exist. <a href="/">Go to the home page</a>';
+      document.getElementById('title').textContent = '404 \u2014 Page not found';
+    });
+  }
+
+  if (!asked) return showNotFound();
+  if (known[asked]) return goTo(known[asked]);
+
+  // Not in the list? Ask GitHub for the real spelling of the repo name.
+  fetch('https://api.github.com/users/CAPFlyingFun/repos?per_page=100')
+    .then(function (r) { return r.json(); })
+    .then(function (repos) {
+      var match = Array.isArray(repos) && repos.find(function (r) { return r.name.toLowerCase() === asked; });
+      goTo(match && match.name);
+    })
+    .catch(showNotFound);
+})();
+</script>
+</head>
+<body>
+  <div>
+    <h1 id="title">Finding your page…</h1>
+    <p id="msg">One moment.</p>
+  </div>
+</body>
+</html>
